@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pulsewatch"
+version = "0.1.0"
+description = "Local-first uptime and cron heartbeat monitoring"
+requires-python = ">=3.12"
+dependencies = [
+    "PySide6",
+    "fastapi",
+    "uvicorn",
+    "httpx",
+    "psutil",
+    "jinja2",
+    "python-multipart",
+    "platformdirs",
+    "pydantic",
+    "pillow",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio"]
+
+[project.scripts]
+pulsewatch = "pulsewatch.main:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"pulsewatch.web" = ["templates/*.html"]
+"pulsewatch.desktop" = ["*.qss"]

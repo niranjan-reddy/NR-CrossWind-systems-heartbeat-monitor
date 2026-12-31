@@ -1,0 +1,1 @@
+"""Optional Qt desktop interface; not imported by headless mode."""

@@ -5,7 +5,10 @@ from __future__ import annotations
 import asyncio
 import logging
 from datetime import datetime, timezone
+<<<<<<< HEAD
 from typing import Callable
+=======
+>>>>>>> origin/main
 
 import httpx
 
@@ -24,12 +27,18 @@ class Alerter:
         *,
         timeout_sec: float = 10.0,
         client: httpx.AsyncClient | None = None,
+<<<<<<< HEAD
         on_transition: Callable[[Monitor, MonitorStatus, MonitorStatus], None] | None = None,
+=======
+>>>>>>> origin/main
     ) -> None:
         self.repository = repository
         self.timeout_sec = timeout_sec
         self.client = client
+<<<<<<< HEAD
         self.on_transition = on_transition
+=======
+>>>>>>> origin/main
 
     async def alert_transition(
         self,
@@ -45,11 +54,14 @@ class Alerter:
             or (previous == MonitorStatus.DOWN and current == MonitorStatus.UP)
         ):
             return
+<<<<<<< HEAD
         if self.on_transition is not None:
             try:
                 self.on_transition(monitor, previous, current)
             except Exception:
                 logger.exception("Desktop transition notification failed")
+=======
+>>>>>>> origin/main
         channels = await asyncio.to_thread(
             self.repository.list_alert_channels, enabled_only=True
         )
@@ -64,7 +76,11 @@ class Alerter:
         monitor: Monitor,
         previous: MonitorStatus,
         current: MonitorStatus,
+<<<<<<< HEAD
     ) -> bool:
+=======
+    ) -> None:
+>>>>>>> origin/main
         text = self._message(monitor, previous, current)
         payload = {
             "event": "monitor_status_changed",
@@ -79,6 +95,7 @@ class Alerter:
             "message": text,
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
+<<<<<<< HEAD
         return await self._post(
             channel, text, payload, f"PulseWatch: {monitor.name} is {current.value}"
         )
@@ -101,6 +118,8 @@ class Alerter:
         payload: dict[str, object],
         title: str,
     ) -> bool:
+=======
+>>>>>>> origin/main
         kwargs: dict[str, object]
         if channel.channel_type == ChannelType.DISCORD:
             kwargs = {"json": {"content": text}}
@@ -109,7 +128,11 @@ class Alerter:
         elif channel.channel_type == ChannelType.NTFY:
             kwargs = {
                 "content": text.encode(),
+<<<<<<< HEAD
                 "headers": {"Title": title},
+=======
+                "headers": {"Title": f"PulseWatch: {monitor.name} is {current.value}"},
+>>>>>>> origin/main
             }
         else:
             kwargs = {"json": payload}
@@ -122,10 +145,15 @@ class Alerter:
                 async with httpx.AsyncClient(timeout=self.timeout_sec) as client:
                     response = await client.post(channel.endpoint_url, **kwargs)
                     response.raise_for_status()
+<<<<<<< HEAD
             return True
         except (httpx.HTTPError, ValueError) as error:
             logger.warning("Failed to send alert to channel %s: %s", channel.name, error)
             return False
+=======
+        except (httpx.HTTPError, ValueError) as error:
+            logger.warning("Failed to send alert to channel %s: %s", channel.name, error)
+>>>>>>> origin/main
 
     @staticmethod
     def _message(

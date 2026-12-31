@@ -74,6 +74,7 @@ async def test_recovery_transition_sends_webhook(tmp_path):
     assert len(captured) == 1
     assert captured[0].content
     assert b'"previous_status":"DOWN"' in captured[0].content
+<<<<<<< HEAD
     assert b'"status":"UP"' in captured[0].content
 
 
@@ -115,3 +116,6 @@ async def test_transition_callback_only_notifies_down_and_recovery_events(tmp_pa
         (MonitorStatus.LATE, MonitorStatus.DOWN),
         (MonitorStatus.DOWN, MonitorStatus.UP),
     ]
+=======
+    assert b'"status":"UP"' in captured[0].content
+>>>>>>> origin/main

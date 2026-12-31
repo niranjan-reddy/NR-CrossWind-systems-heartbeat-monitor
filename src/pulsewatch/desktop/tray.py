@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 """Qt system tray launcher for the dashboard and monitoring service."""
 
 from __future__ import annotations
@@ -189,6 +190,31 @@ def run_desktop(settings: Settings, *, minimized: bool = False) -> int:
     server = uvicorn.Server(
         uvicorn.Config(
             app,
+=======
+"""Qt system tray launcher for the web dashboard and monitoring service."""
+
+from __future__ import annotations
+
+import threading
+
+import uvicorn
+from PySide6.QtGui import QAction
+from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
+
+from pulsewatch.config import Settings
+from pulsewatch.desktop.status_window import StatusWindow
+from pulsewatch.web.server import create_app
+
+
+def run_desktop(settings: Settings) -> int:
+    """Launch the Qt tray UI while serving the monitor engine in a thread."""
+    application = QApplication([])
+    application.setApplicationName("PulseWatch")
+
+    server = uvicorn.Server(
+        uvicorn.Config(
+            create_app(settings),
+>>>>>>> origin/main
             host=settings.host,
             port=settings.port,
             log_level="warning",
@@ -197,6 +223,7 @@ def run_desktop(settings: Settings, *, minimized: bool = False) -> int:
     server_thread = threading.Thread(target=server.run, name="pulsewatch-web", daemon=True)
     server_thread.start()
 
+<<<<<<< HEAD
     base_url = _dashboard_url(settings.host, settings.port)
     window = StatusWindow(
         base_url,
@@ -216,10 +243,31 @@ def run_desktop(settings: Settings, *, minimized: bool = False) -> int:
         tray.show()
     if not minimized or not tray_available:
         window.show()
+=======
+    base_url = f"http://{settings.host}:{settings.port}"
+    window = StatusWindow(base_url)
+    tray = QSystemTrayIcon(application)
+    tray.setToolTip("PulseWatch monitoring active")
+    menu = QMenu()
+    show_action = QAction("Open status", menu)
+    show_action.triggered.connect(window.show)
+    quit_action = QAction("Quit", menu)
+    quit_action.triggered.connect(application.quit)
+    menu.addAction(show_action)
+    menu.addSeparator()
+    menu.addAction(quit_action)
+    tray.setContextMenu(menu)
+    tray.activated.connect(lambda _: window.show())
+    tray.show()
+    window.show()
+>>>>>>> origin/main
 
     try:
         return application.exec()
     finally:
+<<<<<<< HEAD
         tray.hide()
+=======
+>>>>>>> origin/main
         server.should_exit = True
         server_thread.join(timeout=5)

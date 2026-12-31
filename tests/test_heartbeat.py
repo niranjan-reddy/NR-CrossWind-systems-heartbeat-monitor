@@ -95,6 +95,7 @@ def test_database_uses_wal_and_removes_logs_older_than_seven_days(repository):
     assert [log.message for log in logs] == ["fresh check"]
 
 
+<<<<<<< HEAD
 def test_bulk_pause_restores_active_states_without_unpausing_manual_pauses(repository):
     up_monitor = repository.create_monitor("Up", "tcp", "127.0.0.1:1001")
     down_monitor = repository.create_monitor("Down", "tcp", "127.0.0.1:1002")
@@ -121,6 +122,8 @@ def test_bulk_pause_restores_active_states_without_unpausing_manual_pauses(repos
     assert repository.get_monitor(paused_monitor.id).status == MonitorStatus.PAUSED
 
 
+=======
+>>>>>>> origin/main
 @pytest.mark.asyncio
 @pytest.mark.parametrize("method", ["get", "post"])
 async def test_heartbeat_route_accepts_get_and_post(tmp_path, method):
@@ -162,6 +165,7 @@ async def test_scheduler_runs_non_heartbeat_checks(repository):
     finally:
         await scheduler.stop()
 
+<<<<<<< HEAD
     assert repository.get_monitor(monitor.id).status == MonitorStatus.DOWN
 
 
@@ -197,3 +201,6 @@ async def test_scheduler_immediate_check_wakes_worker_and_respects_pause(reposit
         await scheduler.stop()
 
     assert checker.calls == 1
+=======
+    assert repository.get_monitor(monitor.id).status == MonitorStatus.DOWN
+>>>>>>> origin/main

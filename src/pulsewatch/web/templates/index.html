@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+<<<<<<< HEAD
     <meta name="theme-color" content="#020617">
     <title>PulseWatch · Monitor</title>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -188,5 +189,33 @@
       });
       applyMonitorFilter();
     </script>
+=======
+    <title>PulseWatch</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-950 text-slate-100 min-h-screen">
+    <main class="mx-auto max-w-5xl px-6 py-10">
+      <header class="mb-8">
+        <p class="text-sm uppercase tracking-widest text-cyan-400">Local monitoring</p>
+        <h1 class="mt-2 text-3xl font-semibold">PulseWatch</h1>
+      </header>
+      <section class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+        <div class="grid grid-cols-4 gap-4 border-b border-slate-800 px-5 py-3 text-xs uppercase text-slate-400">
+          <span>Name</span><span>Type</span><span>Target</span><span>Status</span>
+        </div>
+        {% for monitor in monitors %}
+        <div class="grid grid-cols-4 gap-4 border-b border-slate-800 px-5 py-4 last:border-0">
+          <span class="font-medium">{{ monitor.name }}</span>
+          <span class="text-slate-300">{{ monitor.monitor_type.value }}</span>
+          <span class="truncate text-slate-400">{{ monitor.target }}</span>
+          <span>{{ monitor.status.value }}</span>
+        </div>
+        {% else %}
+        <p class="px-5 py-8 text-slate-400">No monitors configured. Add monitors through the PulseWatch repository API.</p>
+        {% endfor %}
+      </section>
+      <p class="mt-4 text-sm text-slate-500">Heartbeat endpoint: <code>GET /ping/{slug}</code></p>
+    </main>
+>>>>>>> origin/main
   </body>
 </html>

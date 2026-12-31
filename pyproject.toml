@@ -33,5 +33,9 @@ package-dir = {"" = "src"}
 where = ["src"]
 
 [tool.setuptools.package-data]
+<<<<<<< HEAD
 "pulsewatch.web" = ["templates/*.html", "templates/partials/*.html"]
+=======
+"pulsewatch.web" = ["templates/*.html"]
+>>>>>>> origin/main
 "pulsewatch.desktop" = ["*.qss"]

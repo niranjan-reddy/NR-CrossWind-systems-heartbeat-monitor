@@ -5,7 +5,10 @@ from __future__ import annotations
 import secrets
 import sqlite3
 from datetime import datetime, timedelta, timezone
+<<<<<<< HEAD
 from typing import Mapping, TypedDict
+=======
+>>>>>>> origin/main
 
 from pulsewatch.db.database import Database
 from pulsewatch.db.models import (
@@ -18,11 +21,14 @@ from pulsewatch.db.models import (
 )
 
 
+<<<<<<< HEAD
 class MonitorDashboardData(TypedDict):
     uptime_percent: float | None
     history: list[CheckLog]
 
 
+=======
+>>>>>>> origin/main
 def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -111,6 +117,7 @@ class Repository:
             ).fetchall()
         return [Monitor.from_row(row) for row in rows]
 
+<<<<<<< HEAD
     def update_monitor(
         self, monitor_id: int, updates: dict[str, object]
     ) -> Monitor | None:
@@ -268,6 +275,8 @@ class Repository:
             stats[int(row["monitor_id"])]["history"].append(CheckLog.from_row(row))
         return monitors, stats
 
+=======
+>>>>>>> origin/main
     def set_monitor_status(
         self, monitor_id: int, status: MonitorStatus | str
     ) -> Monitor | None:
@@ -282,6 +291,7 @@ class Repository:
             ).fetchone()
         return Monitor.from_row(row) if row is not None else None
 
+<<<<<<< HEAD
     def pause_active_monitors(self) -> dict[int, MonitorStatus]:
         """Pause active monitors and return their previous states for restoration."""
         with self.database.connection(write=True) as connection:
@@ -310,6 +320,8 @@ class Repository:
                 restored += cursor.rowcount
         return restored
 
+=======
+>>>>>>> origin/main
     def record_check(
         self,
         monitor_id: int,
@@ -317,7 +329,10 @@ class Repository:
         latency_ms: float | None,
         message: str,
         checked_at: datetime | None = None,
+<<<<<<< HEAD
         expected_monitor: Monitor | None = None,
+=======
+>>>>>>> origin/main
     ) -> tuple[Monitor | None, MonitorStatus | None, MonitorStatus | None]:
         new_status = MonitorStatus(status)
         checked = _timestamp(checked_at or utc_now())
@@ -330,6 +345,7 @@ class Repository:
             previous = MonitorStatus(row["status"])
             if previous == MonitorStatus.PAUSED:
                 return Monitor.from_row(row), previous, previous
+<<<<<<< HEAD
             if expected_monitor is not None and (
                 row["monitor_type"] != expected_monitor.monitor_type.value
                 or row["target"] != expected_monitor.target
@@ -340,6 +356,8 @@ class Repository:
                 or row["http_method"] != expected_monitor.http_method
             ):
                 return Monitor.from_row(row), previous, previous
+=======
+>>>>>>> origin/main
             failures = 0 if new_status == MonitorStatus.UP else int(row["consecutive_failures"]) + 1
             connection.execute(
                 """UPDATE monitors SET status = ?, last_checked_at = ?, latency_ms = ?,

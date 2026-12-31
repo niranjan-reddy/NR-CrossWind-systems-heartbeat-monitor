@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+<<<<<<< HEAD
 import shlex
 import sqlite3
 from pathlib import Path
@@ -22,11 +23,21 @@ from pulsewatch.db.models import (
     MonitorStatus,
     MonitorType,
 )
+=======
+from pathlib import Path
+
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+
+from pulsewatch.db.models import MonitorStatus
+>>>>>>> origin/main
 
 router = APIRouter()
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 
 
+<<<<<<< HEAD
 class MonitorCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -226,6 +237,15 @@ async def monitors_partial(request: Request) -> HTMLResponse:
         request=request,
         name="partials/monitors.html",
         context=await _dashboard_context(request),
+=======
+@router.get("/", response_class=HTMLResponse)
+async def dashboard(request: Request) -> HTMLResponse:
+    monitors = await asyncio.to_thread(request.app.state.repository.list_monitors)
+    return templates.TemplateResponse(
+        request=request,
+        name="index.html",
+        context={"monitors": monitors},
+>>>>>>> origin/main
     )
 
 
@@ -235,10 +255,14 @@ async def health() -> dict[str, str]:
 
 
 @router.api_route("/ping/{slug}", methods=["GET", "POST"])
+<<<<<<< HEAD
 async def heartbeat_ping(
     slug: str, request: Request, status: str | None = None
 ) -> dict[str, str | int]:
     del status  # Optional caller metadata; receiving a ping always confirms the job is UP.
+=======
+async def heartbeat_ping(slug: str, request: Request) -> dict[str, str | int]:
+>>>>>>> origin/main
     monitor, previous, current = await asyncio.to_thread(
         request.app.state.repository.record_heartbeat_ping, slug
     )
@@ -248,6 +272,7 @@ async def heartbeat_ping(
         raise HTTPException(status_code=409, detail="Heartbeat monitor is paused")
     if previous == MonitorStatus.DOWN and current == MonitorStatus.UP:
         await request.app.state.alerter.alert_transition(monitor, previous, current)
+<<<<<<< HEAD
     return {"status": "ok", "monitor_id": monitor.id}
 
 
@@ -330,3 +355,6 @@ async def test_alert(channel_id: int, request: Request) -> Response:
             content={"success": False, "detail": "The alert endpoint did not accept the test notification"},
         )
     return JSONResponse(content={"success": True, "detail": "Test notification delivered"})
+=======
+    return {"status": "ok", "monitor_id": monitor.id}
+>>>>>>> origin/main

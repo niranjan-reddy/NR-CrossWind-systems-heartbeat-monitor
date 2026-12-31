@@ -1,0 +1,62 @@
+QMainWindow {
+    background-color: #2b2d30;
+    color: #dfe1e5;
+}
+QLabel {
+    color: #dfe1e5;
+    font-size: 12px;
+}
+QLabel#windowTitle {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: 600;
+}
+QPushButton {
+    background-color: #393b40;
+    border: 1px solid #55575c;
+    border-radius: 6px;
+    color: #dfe1e5;
+    padding: 7px 12px;
+}
+QPushButton:hover {
+    background-color: #45474d;
+}
+QPushButton#primaryButton {
+    background-color: #3574f0;
+    border-color: #3574f0;
+    color: #ffffff;
+    font-weight: 600;
+}
+QTableWidget {
+    background-color: #2b2d30;
+    alternate-background-color: #303236;
+    border: 1px solid #43454a;
+    gridline-color: #43454a;
+    selection-background-color: #35445f;
+}
+QHeaderView::section {
+    background-color: #393b40;
+    border: 0;
+    border-bottom: 1px solid #55575c;
+    color: #aeb1b8;
+    font-weight: 600;
+    padding: 7px;
+}
+QLabel#statusPill {
+    border-radius: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 4px 8px;
+}
+QLabel#statusPill[status="up"] {
+    background-color: #204d3a;
+    color: #72d49b;
+}
+QLabel#statusPill[status="down"], QLabel#statusPill[status="late"] {
+    background-color: #5a292d;
+    color: #ff7b82;
+}
+QLabel#statusPill[status="paused"] {
+    background-color: #58451f;
+    color: #f0c36d;
+}

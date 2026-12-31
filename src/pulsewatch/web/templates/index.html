@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#020617">
+    <title>PulseWatch · Monitor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  </head>
+  <body class="min-h-screen bg-slate-950 text-slate-100">
+    <main class="mx-auto max-w-7xl px-5 py-8 sm:px-8">
+      <header class="mb-9 flex flex-wrap items-center justify-between gap-5">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.24em] text-cyan-400">Local-first monitoring</p>
+          <h1 class="mt-2 text-3xl font-semibold tracking-tight">PulseWatch</h1>
+          <p class="mt-1 text-sm text-slate-400">Your services, jobs, and dependencies at a glance.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <button type="button" onclick="document.getElementById('alert-dialog').showModal()" class="rounded-lg border border-slate-700 px-4 py-2 text-sm hover:bg-slate-800">Add alert channel</button>
+          <button type="button" onclick="openMonitorDialog()" class="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-400">+ Add monitor</button>
+        </div>
+      </header>
+
+      <section class="mb-8 rounded-xl border border-slate-800 bg-slate-900/70 p-5">
+        <div class="mb-4">
+          <h2 class="font-semibold">Alert channels</h2>
+          <p class="mt-1 text-xs text-slate-500">Test a channel to confirm its endpoint is reachable.</p>
+        </div>
+        <div id="alert-channels" class="flex flex-wrap gap-3">
+          {% for channel in channels %}
+          <div class="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
+            <div><p class="text-sm font-medium">{{ channel.name }}</p><p class="text-xs uppercase tracking-wide text-slate-500">{{ channel.channel_type.value }}{% if not channel.is_enabled %} · disabled{% endif %}</p></div>
+            <button type="button" data-test-channel="{{ channel.id }}" class="rounded-md border border-slate-700 px-2 py-1 text-xs text-cyan-300 hover:bg-slate-800">Test</button>
+          </div>
+          {% else %}
+          <p class="text-sm text-slate-500">No alert channels configured.</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section>
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
+          <div><h2 class="text-xl font-semibold">Monitors</h2><p class="mt-1 text-sm text-slate-500">Live check results refresh every five seconds.</p></div>
+          <nav aria-label="Filter monitors" class="flex flex-wrap gap-2">
+            <button type="button" data-monitor-filter="all" class="filter-button">All</button>
+            <button type="button" data-monitor-filter="web" class="filter-button">HTTP/TCP</button>
+            <button type="button" data-monitor-filter="heartbeat" class="filter-button">Cron Heartbeats</button>
+            <button type="button" data-monitor-filter="local" class="filter-button">Local Processes/Docker</button>
+          </nav>
+        </div>
+        {% include "partials/monitors.html" %}
+      </section>
+
+      <p id="notice" role="status" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-lg border border-slate-700 bg-slate-900 px-4 py-3 text-sm shadow-xl"></p>
+      <dialog id="monitor-dialog" class="w-[min(94vw,38rem)] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80">
+        <form id="monitor-form" class="space-y-5 p-6">
+          <input type="hidden" name="monitor_id">
+          <div class="flex items-start justify-between gap-4"><div><h2 id="monitor-dialog-title" class="text-xl font-semibold">Add monitor</h2><p class="mt-1 text-sm text-slate-400">Choose a target and check interval.</p></div><button type="button" onclick="document.getElementById('monitor-dialog').close()" aria-label="Close" class="text-xl text-slate-400">×</button></div>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="text-sm">Name<input name="name" required maxlength="120" class="form-input mt-1" placeholder="Production API"></label>
+            <label class="text-sm">Monitor type<select name="monitor_type" required class="form-input mt-1"><option value="http">HTTP</option><option value="tcp">TCP port</option><option value="process">Local process</option><option value="docker">Docker container</option><option value="heartbeat">Cron heartbeat</option></select></label>
+          </div>
+          <label class="block text-sm">Target<input name="target" maxlength="1024" class="form-input mt-1" placeholder="URL, host:port, process, or container"></label>
+          <div class="grid gap-4 sm:grid-cols-2">
+            <label class="text-sm">Interval (seconds)<input name="interval_sec" type="number" min="1" max="31536000" value="60" required class="form-input mt-1"></label>
+            <label id="grace-field" class="text-sm">Heartbeat grace (seconds)<input name="grace_sec" type="number" min="0" max="31536000" value="0" class="form-input mt-1"></label>
+          </div>
+          <div id="http-fields" class="grid gap-4 sm:grid-cols-2">
+            <label class="text-sm">HTTP method<select name="http_method" class="form-input mt-1"><option>GET</option><option>HEAD</option></select></label>
+            <label class="text-sm">Expected status<input name="expected_status" type="number" min="100" max="599" class="form-input mt-1" placeholder="Any 2xx/3xx"></label>
+            <label class="text-sm sm:col-span-2">Expected response keyword<input name="expected_keyword" maxlength="500" class="form-input mt-1" placeholder="Optional content check"></label>
+          </div>
+          <p id="monitor-error" class="hidden text-sm text-rose-300"></p>
+          <div class="flex justify-end gap-3"><button type="button" onclick="document.getElementById('monitor-dialog').close()" class="rounded-lg border border-slate-700 px-4 py-2 text-sm">Cancel</button><button type="submit" class="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950">Save monitor</button></div>
+        </form>
+      </dialog>
+      <dialog id="alert-dialog" class="w-[min(94vw,34rem)] rounded-2xl border border-slate-700 bg-slate-900 p-0 text-slate-100 shadow-2xl backdrop:bg-slate-950/80">
+        <form id="alert-form" class="space-y-5 p-6">
+          <div class="flex items-start justify-between gap-4"><div><h2 class="text-xl font-semibold">Add alert channel</h2><p class="mt-1 text-sm text-slate-400">Webhook, ntfy, Discord, or Slack endpoint.</p></div><button type="button" onclick="document.getElementById('alert-dialog').close()" aria-label="Close" class="text-xl text-slate-400">×</button></div>
+          <label class="block text-sm">Channel name<input name="name" required maxlength="120" class="form-input mt-1"></label>
+          <label class="block text-sm">Channel type<select name="channel_type" class="form-input mt-1"><option value="webhook">Generic webhook</option><option value="ntfy">ntfy</option><option value="discord">Discord</option><option value="slack">Slack</option></select></label>
+          <label class="block text-sm">Endpoint URL<input name="endpoint_url" type="url" required maxlength="2048" class="form-input mt-1" placeholder="https://..."></label>
+          <p id="alert-error" class="hidden text-sm text-rose-300"></p>
+          <div class="flex justify-end gap-3"><button type="button" onclick="document.getElementById('alert-dialog').close()" class="rounded-lg border border-slate-700 px-4 py-2 text-sm">Cancel</button><button type="submit" class="rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950">Add channel</button></div>
+        </form>
+      </dialog>
+      <style>
+        .form-input { width: 100%; border: 1px solid #334155; border-radius: .5rem; background: #020617; padding: .6rem .75rem; color: #f1f5f9; }
+        .form-input:focus { outline: 2px solid #06b6d4; outline-offset: 1px; }
+        .filter-button { border: 1px solid #334155; border-radius: 9999px; padding: .375rem .75rem; font-size: .75rem; color: #cbd5e1; }
+        .filter-button.active { border-color: #06b6d4; background: #06b6d4; color: #020617; font-weight: 600; }
+      </style>
+    </main>
+    <script>
+      const monitorById = new Map({{ monitor_payloads|tojson }}.map(monitor => [String(monitor.id), monitor]));
+      let activeFilter = "all";
+      let noticeTimer;
+      function notify(message, failed = false) {
+        const notice = document.getElementById("notice");
+        notice.textContent = message;
+        notice.className = `fixed bottom-5 right-5 z-50 max-w-sm rounded-lg border px-4 py-3 text-sm shadow-xl ${failed ? "border-rose-700 bg-rose-950 text-rose-100" : "border-slate-700 bg-slate-900 text-slate-100"}`;
+        clearTimeout(noticeTimer);
+        noticeTimer = setTimeout(() => notice.classList.add("hidden"), 3500);
+      }
+      function applyMonitorFilter() {
+        document.querySelectorAll("[data-monitor-card]").forEach(card => card.classList.toggle("hidden", activeFilter !== "all" && card.dataset.category !== activeFilter));
+        document.querySelectorAll("[data-monitor-filter]").forEach(button => button.classList.toggle("active", button.dataset.monitorFilter === activeFilter));
+      }
+      document.querySelectorAll("[data-monitor-filter]").forEach(button => button.addEventListener("click", () => { activeFilter = button.dataset.monitorFilter; applyMonitorFilter(); }));
+      document.body.addEventListener("htmx:afterSwap", applyMonitorFilter);
+      function updateMonitorFields() {
+        const form = document.getElementById("monitor-form");
+        const type = form.elements.monitor_type.value;
+        const heartbeat = type === "heartbeat";
+        form.elements.target.required = !heartbeat;
+        document.getElementById("grace-field").classList.toggle("hidden", !heartbeat);
+        document.getElementById("http-fields").classList.toggle("hidden", type !== "http");
+      }
+      function openMonitorDialog(monitor = null) {
+        const form = document.getElementById("monitor-form");
+        form.reset();
+        form.elements.monitor_id.value = monitor ? monitor.id : "";
+        if (monitor) for (const key of ["name", "monitor_type", "target", "interval_sec", "grace_sec", "expected_status", "expected_keyword", "http_method"]) if (monitor[key] !== null && monitor[key] !== undefined) form.elements[key].value = monitor[key];
+        document.getElementById("monitor-dialog-title").textContent = monitor ? "Edit monitor" : "Add monitor";
+        document.getElementById("monitor-error").classList.add("hidden");
+        updateMonitorFields();
+        document.getElementById("monitor-dialog").showModal();
+      }
+      document.getElementById("monitor-form").elements.monitor_type.addEventListener("change", updateMonitorFields);
+      document.getElementById("monitor-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const data = Object.fromEntries(new FormData(form));
+        const monitorId = data.monitor_id;
+        delete data.monitor_id;
+        data.interval_sec = Number(data.interval_sec);
+        data.grace_sec = Number(data.grace_sec || 0);
+        if (data.expected_status) data.expected_status = Number(data.expected_status); else delete data.expected_status;
+        if (!data.expected_keyword) delete data.expected_keyword;
+        if (!data.target) delete data.target;
+        try {
+          const response = await fetch(monitorId ? `/api/monitors/${monitorId}` : "/api/monitors", {method: monitorId ? "PUT" : "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data)});
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.detail || "Unable to save monitor");
+          monitorById.set(String(result.id), result);
+          document.getElementById("monitor-dialog").close();
+          htmx.trigger("#monitor-partial", "refresh");
+          notify(monitorId ? "Monitor updated" : "Monitor added");
+        } catch (error) {
+          const message = document.getElementById("monitor-error"); message.textContent = error.message; message.classList.remove("hidden");
+        }
+      });
+      document.getElementById("alert-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        try {
+          const response = await fetch("/api/alerts", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget)))});
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.detail || "Unable to add alert channel");
+          window.location.reload();
+        } catch (error) {
+          const message = document.getElementById("alert-error"); message.textContent = error.message; message.classList.remove("hidden");
+        }
+      });
+      document.body.addEventListener("click", async event => {
+        const copy = event.target.closest("[data-copy]");
+        const edit = event.target.closest("[data-edit-monitor]");
+        const pause = event.target.closest("[data-pause-monitor]");
+        const remove = event.target.closest("[data-delete-monitor]");
+        const test = event.target.closest("[data-test-channel]");
+        try {
+          if (copy) { await navigator.clipboard.writeText(copy.dataset.copy); notify("Heartbeat command copied"); }
+          else if (edit) openMonitorDialog(monitorById.get(edit.dataset.editMonitor));
+          else if (pause) {
+            const response = await fetch(`/api/monitors/${pause.dataset.pauseMonitor}/pause`, {method: "POST"});
+            const result = await response.json(); if (!response.ok) throw new Error(result.detail || "Unable to change monitor state");
+            htmx.trigger("#monitor-partial", "refresh"); notify(result.paused ? "Monitor paused" : "Monitor resumed");
+          } else if (remove && confirm("Delete this monitor and its retained check history?")) {
+            const response = await fetch(`/api/monitors/${remove.dataset.deleteMonitor}`, {method: "DELETE"});
+            if (!response.ok) throw new Error("Unable to delete monitor");
+            monitorById.delete(String(remove.dataset.deleteMonitor));
+            htmx.trigger("#monitor-partial", "refresh"); notify("Monitor deleted");
+          } else if (test) {
+            const response = await fetch(`/api/alerts/${test.dataset.testChannel}/test`, {method: "POST"});
+            const result = await response.json(); if (!response.ok) throw new Error(result.detail || "Test notification failed"); notify(result.detail);
+          }
+        } catch (error) { notify(error.message || "Action failed", true); }
+      });
+      applyMonitorFilter();
+    </script>
+  </body>
+</html>

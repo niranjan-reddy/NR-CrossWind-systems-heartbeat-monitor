@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=PulseWatch
+Comment=Local-first uptime and heartbeat monitor
+Exec=pulsewatch
+Icon=pulsewatch
+Terminal=false
+Categories=Network;System;Monitor;

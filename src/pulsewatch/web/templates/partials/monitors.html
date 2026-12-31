@@ -1,0 +1,58 @@
+<section id="monitor-partial" hx-get="/partials/monitors" hx-trigger="refresh, every 5s" hx-swap="outerHTML">
+  <div class="mb-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    <article class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="text-xs font-medium uppercase tracking-wide text-slate-500">Total Monitors</p><p class="mt-2 text-3xl font-semibold">{{ total_monitors }}</p></article>
+    <article class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="text-xs font-medium uppercase tracking-wide text-slate-500">Operational</p><p class="mt-2 text-3xl font-semibold text-emerald-400">{{ operational }}</p></article>
+    <article class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="text-xs font-medium uppercase tracking-wide text-slate-500">Down / Late</p><p class="mt-2 text-3xl font-semibold {% if down_late %}text-rose-400{% else %}text-slate-100{% endif %}">{{ down_late }}</p></article>
+    <article class="rounded-xl border border-slate-800 bg-slate-900 p-4"><p class="text-xs font-medium uppercase tracking-wide text-slate-500">Avg Latency</p><p class="mt-2 text-3xl font-semibold">{% if average_latency is not none %}{{ "%.1f"|format(average_latency) }}<span class="ml-1 text-sm font-normal text-slate-500">ms</span>{% else %}<span class="text-slate-500">—</span>{% endif %}</p></article>
+  </div>
+
+  <div class="grid gap-4 lg:grid-cols-2">
+    {% for card in monitor_cards %}
+    {% set monitor = card.monitor %}
+    <article data-monitor-card data-category="{{ card.category }}" class="rounded-xl border border-slate-800 bg-slate-900 p-5 shadow-sm">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="truncate text-lg font-semibold">{{ monitor.name }}</h3>
+            <span class="rounded-full bg-slate-800 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">{{ monitor.monitor_type.value }}</span>
+          </div>
+          <p class="mt-1 break-all text-sm text-slate-400">{{ monitor.target }}</p>
+        </div>
+        <span class="rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide {% if monitor.status.value == 'UP' %}bg-emerald-500/10 text-emerald-300{% elif monitor.status.value == 'DOWN' %}bg-rose-500/10 text-rose-300{% elif monitor.status.value == 'LATE' %}bg-amber-500/10 text-amber-300{% else %}bg-slate-700 text-slate-300{% endif %}">{{ monitor.status.value }}</span>
+      </div>
+
+      <div class="mt-5 grid grid-cols-3 gap-3 border-y border-slate-800 py-3 text-sm">
+        <div><p class="text-xs text-slate-500">7-day uptime</p><p class="mt-1 font-medium">{{ card.uptime_text }}</p></div>
+        <div><p class="text-xs text-slate-500">Latest latency</p><p class="mt-1 font-medium">{% if monitor.latency_ms is not none %}{{ "%.1f"|format(monitor.latency_ms) }} ms{% else %}—{% endif %}</p></div>
+        <div><p class="text-xs text-slate-500">Interval</p><p class="mt-1 font-medium">{{ monitor.interval_sec }}s{% if monitor.monitor_type.value == 'heartbeat' %} + {{ monitor.grace_sec }}s grace{% endif %}</p></div>
+      </div>
+
+      <div class="mt-4 flex h-10 items-end gap-1" role="img" aria-label="Recent check status and latency history">
+        {% for bar in card.bars %}
+        <span class="min-w-1 flex-1 rounded-t-sm {% if bar.status == 'UP' %}bg-emerald-400{% elif bar.status == 'DOWN' %}bg-rose-400{% elif bar.status == 'LATE' %}bg-amber-400{% else %}bg-slate-600{% endif %}" style="height: {{ bar.height }}%" title="{{ bar.status }}{% if bar.latency is not none %} · {{ '%.1f'|format(bar.latency) }} ms{% endif %} · {{ bar.checked_at }}"></span>
+        {% else %}
+        <p class="self-center text-xs text-slate-500">No check history yet</p>
+        {% endfor %}
+      </div>
+
+      {% if monitor.monitor_type.value == 'heartbeat' %}
+      <div class="mt-4 rounded-lg border border-slate-800 bg-slate-950/70 p-3">
+        <p class="mb-2 text-xs font-medium uppercase tracking-wide text-slate-500">Heartbeat command</p>
+        <div class="flex items-center gap-2"><code class="min-w-0 flex-1 overflow-x-auto whitespace-nowrap text-xs text-cyan-200">{{ card.curl_command }}</code><button type="button" data-copy="{{ card.curl_command }}" class="shrink-0 rounded-md border border-slate-700 px-2 py-1 text-xs hover:bg-slate-800">Copy</button></div>
+      </div>
+      {% endif %}
+
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button type="button" data-edit-monitor="{{ monitor.id }}" class="rounded-md border border-slate-700 px-3 py-1.5 text-xs hover:bg-slate-800">Edit</button>
+        <button type="button" data-pause-monitor="{{ monitor.id }}" class="rounded-md border border-slate-700 px-3 py-1.5 text-xs hover:bg-slate-800">{% if monitor.status.value == 'PAUSED' %}Resume{% else %}Pause{% endif %}</button>
+        <button type="button" data-delete-monitor="{{ monitor.id }}" class="rounded-md border border-rose-900/70 px-3 py-1.5 text-xs text-rose-300 hover:bg-rose-950">Delete</button>
+      </div>
+    </article>
+    {% else %}
+    <div class="rounded-xl border border-dashed border-slate-700 bg-slate-900/50 px-6 py-12 text-center lg:col-span-2">
+      <p class="text-lg font-medium">No monitors configured</p>
+      <p class="mt-2 text-sm text-slate-500">Add an HTTP, TCP, local, or cron heartbeat monitor to get started.</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>

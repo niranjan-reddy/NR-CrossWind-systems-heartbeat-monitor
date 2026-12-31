@@ -1,0 +1,32 @@
+[Unit]
+Description=PulseWatch uptime and heartbeat monitor
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=pulsewatch
+StateDirectoryMode=0750
+WorkingDirectory=/opt/pulsewatch
+Environment=PULSEWATCH_HOST=0.0.0.0
+Environment=PULSEWATCH_PORT=8767
+Environment=PULSEWATCH_DATABASE=/var/lib/pulsewatch/pulsewatch.sqlite3
+ExecStart=/opt/pulsewatch/PulseWatch/PulseWatch --headless --host 0.0.0.0 --port 8767 --database /var/lib/pulsewatch/pulsewatch.sqlite3
+Restart=on-failure
+RestartSec=5s
+TimeoutStopSec=30s
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+LockPersonality=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

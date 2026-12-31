@@ -1,0 +1,13 @@
+PySide6
+fastapi
+uvicorn
+httpx
+psutil
+jinja2
+python-multipart
+platformdirs
+pydantic
+pillow
+pytest
+pytest-asyncio
+pyinstaller

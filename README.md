@@ -21,7 +21,7 @@ pulsewatch --minimized
 Run the web dashboard and monitoring daemon without initializing Qt (for servers, containers, and machines without a display):
 
 Run the local web dashboard and monitoring daemon without a display:
->>>>>>> origin/main
+
 
 ```bash
 pulsewatch --headless
